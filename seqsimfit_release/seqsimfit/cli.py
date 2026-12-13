@@ -1,6 +1,7 @@
 """Command-line interface for the SeqSimFit Python API."""
 from __future__ import annotations
 
+import time
 import argparse
 import csv
 import json
@@ -85,11 +86,24 @@ def _run(config_path: Path, output: Path) -> int:
     _write_json(output / "resolved_config.json", {"simulator": options, "run": run,
                                                  "working_directory": str(Path.cwd()),
                                                  "seqsimfit_version": _version()})
+    print("Initializing fitness models...", flush=True)
+
+    init_start = time.perf_counter()
     simulator = SequenceSimulator(**options)
+
+    print(
+        f"Model initialization completed in "
+        f"{time.perf_counter() - init_start:.1f} seconds.",
+        flush=True,
+    )
     summaries = []
     for i in range(1, run["replicates"] + 1):
         if i > 1:
             simulator.restart()
+            print(
+                f"Running replicate {i}/{run['replicates']}...",
+                flush=True,
+            )
         result = simulator.simulate(step=run["steps"], max_proposals=run.get("max_proposals"))
         directory = output / f"replicate_{i:04d}"
         directory.mkdir()
