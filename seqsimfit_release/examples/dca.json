@@ -1,0 +1,28 @@
+{
+  "simulator": {
+    "start_fasta": "seed.fasta",
+    "scorer_configs": [
+      {
+        "name": "dca",
+        "mode": "dca",
+        "weight": 1.0,
+        "ref_ratio": 0.5,
+        "beta": 1.0,
+        "J_matrix_path": "J.h5",
+        "H_matrix_path": "H.h5",
+        "reference_source": "start_seq"
+      }
+    ],
+    "Ne": 1,
+    "model": "birthdeath",
+    "mutation_space": "unlimited",
+    "seed": 42,
+    "step_limit": 100000,
+    "verbose": false
+  },
+  "run": {
+    "steps": 10,
+    "replicates": 1,
+    "max_proposals": 100000
+  }
+}

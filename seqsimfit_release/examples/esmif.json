@@ -1,0 +1,30 @@
+{
+  "simulator": {
+    "start_seq": "SDRLNAGKSLGAGGSLAEGPYLFIMQNDCNLVLYDNNRAVWASGTNGKASNCILKMQRDGNLVIYSGSRAMWASNTNRQDGNYYLILQRDRNVVIYDNSNNAIWASGTNV",
+    "scorer_configs": [
+      {
+        "name": "esmif",
+        "mode": "esmif",
+        "weight": 1.0,
+        "ref_ratio": 0.5,
+        "beta": 1.0,
+        "model_path": "../esmif_models/esm_if1_gvp4_t16_142M_UR50.pt",
+        "pdb_path": "seqsimfit_input_example/1XD6.pdb",
+        "chain_id": "A",
+        "score_mode": "nll",
+        "device": "auto"
+      }
+    ],
+    "Ne": 1,
+    "model": "birthdeath",
+    "mutation_space": "unlimited",
+    "seed": 42,
+    "step_limit": 100000,
+    "verbose": false
+  },
+  "run": {
+    "steps": 5,
+    "replicates": 1,
+    "max_proposals": 100000
+  }
+}

@@ -1,20 +1,26 @@
-# SeqSimFit — sequence simulation under fitness constraints
+# SeqSimFit — Python API and advanced usage
 
-## Installation / use
+The SeqSimFit package exposes a unified simulator for protein sequence evolution under single or composite fitness objectives. For a general introduction, command-line quick start and model installation instructions, see the [project README](https://github.com/KYQiu21/SeqSimFit) and [backend guide](https://github.com/KYQiu21/SeqSimFit/blob/main/BACKENDS.md).
 
-The folder itself is importable as a package when its parent directory is on `PYTHONPATH`:
+## Installation and import
+
+From the cloned repository root:
+
+```bash
+python -m pip install ./seqsimfit_release
+```
+
+Or install directly from GitHub:
+
+```bash
+python -m pip install "git+https://github.com/KYQiu21/SeqSimFit.git@main#subdirectory=seqsimfit_release"
+```
 
 ```python
 from seqsimfit import SequenceSimulator, seq_simulator
 ```
 
-The individual files also support the old flat layout:
-
-```python
-from simulator import seq_simulator
-```
-
-when `simulator.py`, `scorers.py`, `fitness.py`, `utils.py`, and `model.py` are in the same directory.
+The legacy flat-module imports (e.g. `from simulator import seq_simulator`) are also retained for compatibility. Prefer importing from `seqsimfit` for new scripts. The core requires NumPy; configure the optional dependencies and external models for your chosen backend separately.
 
 ## 1. Single model using the legacy constructor
 
@@ -33,13 +39,17 @@ sim = SequenceSimulator(
     verbose=False,
 )
 
-result = sim.simulate(step=500)  # 500 accepted substitutions
+result = sim.simulate(step=500)  # 500 requested accepted substitutions
 print(result.final_sequence, result.acceptance_rate)
 ```
+
+Here `sequence` is a user-provided amino-acid sequence compatible with the supplied DCA matrices. For new scripts, the explicit `scorer_configs` interface below provides more flexibility.
 
 ## 2. ProGen2 + ProteinMPNN
 
 ```python
+from seqsimfit import SequenceSimulator
+
 sim = SequenceSimulator(
     start_seq=sequence,
     scorer_configs=[
@@ -48,9 +58,9 @@ sim = SequenceSimulator(
             "mode": "progen",
             "weight": 0.5,
             "ref_ratio": 0.5,
-            "model_path": "/models/progen2-medium",
-            "tokenizer_path": "/repos/progen2/tokenizer.json",
-            "repo_path": "/repos/progen2",
+            "model_path": "/models/progen2-small",
+            "tokenizer_path": "/repos/progen/progen2/tokenizer.json",
+            "repo_path": "/repos/progen/progen2/models",
             "device": "cuda",
         },
         {
@@ -69,6 +79,8 @@ sim = SequenceSimulator(
     seed=1,
 )
 ```
+
+The paths above are illustrative. Adjust them for your installation, and use `device="cpu"` (and `fp16=False` for ProGen2) for CPU execution. Every scorer has a unique name. By default weights are normalized, and each scorer has its own proxy-to-fitness transformation. Multiple instances of the same scorer type are allowed.
 
 ## 3. Two ProteinMPNN backbones
 
@@ -99,6 +111,8 @@ sim = SequenceSimulator(
     ],
 )
 ```
+
+Use a common starting sequence and consistent position mapping for both backbones. The two fixed-backbone profiles are evaluated separately for each proposed sequence.
 
 ## 4. Tied dimer + another backbone
 
@@ -131,20 +145,24 @@ sim = SequenceSimulator(
 )
 ```
 
-## 5. ESM-IF reproducibility versus new NLL scoring
+The selected chain profiles must correspond to the same monomer positions and have the same length as the starting sequence. The single simulated sequence is evaluated against the combined, renormalized profile.
+
+## 5. ESM-IF reproducibility versus NLL scoring
 
 ```python
-# Reproduce old behavior
-{"name": "esmif", "mode": "esmif", "score_mode": "legacy_probability", ...}
+# Reproduce historical scoring
+legacy_options = {"name": "esmif", "mode": "esmif", "score_mode": "legacy_probability"}
 
 # Recommended for a new experiment
-{"name": "esmif", "mode": "esmif", "score_mode": "nll", ...}
+nll_options = {"name": "esmif", "mode": "esmif", "score_mode": "nll"}
 ```
+
+These are scorer fragments; provide the checkpoint, PDB and chain ID as well. ESM-IF may require the compatibility handling described in the [backend guide](https://github.com/KYQiu21/SeqSimFit/blob/main/BACKENDS.md).
 
 ## 6. Tree simulation
 
 ```python
-# `tree` can be an ete3 Tree/TreeNode or any object exposing `.name`, `.dist`, `.children`.
+# `tree` can be an ete3 Tree/TreeNode or any object exposing .name, .dist, .children.
 sequences = sim.simulate_on_tree(
     tree,
     mutation_rate=1.0,
@@ -153,11 +171,24 @@ sequences = sim.simulate_on_tree(
 branch_diagnostics = sim.last_tree_branch_results
 ```
 
-Sibling branches are generated from cloned parent states, including cloned Rosetta poses. The simulator returns to the root state after the tree run.
+Sibling branches are generated from cloned parent states, including cloned Rosetta poses. The simulator returns to the root state after the tree run. A tree parser such as ete3 is optional and installed separately; tree simulation is currently exposed through the Python API rather than a dedicated CLI subcommand.
 
-## Main result attributes
+## 7. Replicates and simulation results
 
-The new structured result is returned by `simulate()`. These historical attributes are also updated:
+```python
+trajectories = []
+for replicate in range(5):
+    sim.restart()
+    result = sim.simulate(step=100, max_proposals=100000)
+    trajectories.append(tuple(sim.accepted_seq_list))
+    print(result.terminated_by, result.accepted_steps, result.proposals)
+```
+
+`simulate()` advances the current trajectory by additional accepted substitutions, subject to proposal limits. `restart()` restores the initial seed state and clears the trajectory history without reloading the models or resetting the random-number stream. A fixed seed helps reproducibility under the same software and compute environment. For Rosetta, do not restart with an arbitrary sequence without its corresponding structural state.
+
+### Main result attributes
+
+A structured result is returned by `simulate()`. These historical attributes are also updated:
 
 - `updated_seq`
 - `updated_fitness`
@@ -169,33 +200,22 @@ The new structured result is returned by `simulate()`. These historical attribut
 - `all_step`: proposed mutations since restart
 - `complete_step`: accepted substitutions since restart
 
-## Dependencies
+## 8. Mutation spaces
 
-Core tests require only NumPy. Backends load their own optional dependencies lazily:
+Use `mutation_space="unlimited"` for the standard 20 amino acids. `"msa"` restricts proposed residues to those observed at each aligned column and requires `msa_path`. `"binary"` requires a same-length `target_seq` and restricts positions to residues found in the start and target sequences. `"custom"` accepts a zero-based position-to-residue mapping in `custom_allowed_mutations`. `"lg"` uses the supplied `lg_matrix` for LG-based proposals. See the simulator and utilities for the precise input requirements.
 
-- BioPython and h5py for MSA/DCA
-- PyTorch and fair-esm for ESM models
-- the local ProGen2 repository
-- the local ProteinMPNN repository
-- PyRosetta for Rosetta scoring
-- SciPy for tied-chain ProteinMPNN profile normalization
+## 9. Trajectory analysis (v1.1)
 
-No optional backend is imported merely by importing the simulator.
-
-## Trajectory analysis (v1.1)
-
-SeqSimFit now includes backend-independent trajectory analyses. Every accepted
-mutation is recorded in `simulator.accepted_mutation_list`, and the complete
-accepted history can be summarized directly:
+SeqSimFit includes backend-independent trajectory analyses. Every accepted mutation is recorded in `simulator.accepted_mutation_list`, and the complete accepted history can be summarized directly:
 
 ```python
-analysis = simulator.analyze()
+analysis = sim.analyze()
 
-analysis.identity_to_start          # one value per accepted sequence state
+analysis.identity_to_start
 analysis.hamming_to_start
-analysis.site_substitution_counts   # manuscript site-rate proxy
+analysis.site_substitution_counts
 analysis.fitness
-analysis.proxies                     # one trajectory per named scorer
+analysis.proxies
 analysis.component_fitness
 ```
 
@@ -214,7 +234,7 @@ from seqsimfit import alignment_kl_divergence, read_fasta
 natural_msa = read_fasta("natural_alignment.fasta")
 kl = alignment_kl_divergence(
     reference_sequences=natural_msa,
-    simulated_sequences=simulator.accepted_seq_list,
+    simulated_sequences=sim.accepted_seq_list,
     normalization="mean",
 )
 
@@ -222,10 +242,7 @@ print(kl.aggregate)
 print(kl.sitewise)
 ```
 
-The direction is explicitly `D_KL(natural || simulated)`. Reference-column
-non-gap occupancy is used as the site weight. `normalization="sum"` reports the
-weighted sum written in the manuscript; `"mean"` reports the weighted mean
-across occupied sites and is usually easier to compare across proteins.
+The direction is `D_KL(natural || simulated)`. Reference-column non-gap occupancy is used as the site weight. `normalization="sum"` reports the weighted sum written in the manuscript; `"mean"` reports the weighted mean across occupied sites and is usually easier to compare across proteins. Ensure that the reference and simulated alignments have corresponding columns.
 
 ### Site-rate recovery
 
@@ -237,16 +254,14 @@ comparison = correlate_site_rates(simulated_rates, reference_rates)
 print(comparison.coefficient)
 ```
 
-`site_substitution_counts` counts every accepted event, including reversions.
-The exploratory distinct-residue statistic remains available under the more
-accurate name `site_residue_diversity`.
+`site_substitution_counts` counts every accepted event, including reversions. The exploratory distinct-residue statistic remains available under the more accurate name `site_residue_diversity`.
 
 ### Empirical substitution model
 
 ```python
 from seqsimfit import estimate_substitution_model, compare_exchangeability
 
-model = estimate_substitution_model(replicate_trajectories)
+model = estimate_substitution_model(trajectories)
 print(model.counts)
 print(model.rate_matrix)
 print(model.exchangeability)
@@ -255,9 +270,7 @@ comparison = compare_exchangeability(model, lg_exchangeability)
 print(comparison.coefficient)
 ```
 
-The estimated off-diagonal rates use `q_ij = N_ij / S_i` and are normalized to
-unit expected substitution rate. Symmetric exchangeabilities can be compared
-with LG- or DCA-derived reference matrices over amino-acid pairs.
+The estimated off-diagonal rates use `q_ij = N_ij / S_i` and are normalized to unit expected substitution rate. Symmetric exchangeabilities can be compared with LG- or DCA-derived reference matrices over amino-acid pairs. Provide reference matrices with the matching amino-acid order.
 
 ### Select a sequence at a target identity
 
@@ -265,10 +278,13 @@ with LG- or DCA-derived reference matrices over amino-acid pairs.
 from seqsimfit import first_state_at_identity
 
 step, sequence, observed_identity = first_state_at_identity(
-    simulator.accepted_seq_list,
+    sim.accepted_seq_list,
     target_identity=0.5,
 )
 ```
 
-This is useful for endpoint molecular evaluation at a matched evolutionary
-distance.
+This is useful for endpoint molecular evaluation at a matched evolutionary distance.
+
+## Dependencies and citation
+
+Backends load their optional dependencies lazily. See the [backend installation guide](https://github.com/KYQiu21/SeqSimFit/blob/main/BACKENDS.md) for model-specific requirements and the validation scope. Cite the [SeqSimFit preprint](https://doi.org/10.64898/2026.10.26.761958) and the external models used in your experiments.

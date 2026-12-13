@@ -1,0 +1,27 @@
+{
+  "simulator": {
+    "start_seq": "SDRLNAGKSLGAGGSLAEGPYLFIMQNDCNLVLYDNNRAVWASGTNGKASNCILKMQRDGNLVIYSGSRAMWASNTNRQDGNYYLILQRDRNVVIYDNSNNAIWASGTNV",
+    "scorer_configs": [
+      {
+        "name": "esm2",
+        "mode": "esm2",
+        "weight": 1.0,
+        "ref_ratio": 0.5,
+        "beta": 1.0,
+        "model_name": "esm2_t6_8M_UR50D",
+        "device": "auto"
+      }
+    ],
+    "Ne": 1,
+    "model": "birthdeath",
+    "mutation_space": "unlimited",
+    "seed": 42,
+    "step_limit": 100000,
+    "verbose": false
+  },
+  "run": {
+    "steps": 2,
+    "replicates": 1,
+    "max_proposals": 100000
+  }
+}

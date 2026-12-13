@@ -1,0 +1,46 @@
+{
+  "simulator": {
+    "start_seq": "VGSEVSDKRTCVSLTTQRLPVSRIKTYTITEGSLRAVIFITKRGLKVCADPQATWVRDVV",
+    "scorer_configs": [
+      {
+        "name": "fold1",
+        "mode": "proteinmpnn",
+        "weight": 0.7,
+        "ref_ratio": 0.5,
+        "beta": 1.0,
+        "repo_path": "../ProteinMPNN",
+        "model_path": "../ProteinMPNN/vanilla_model_weights/v_48_020.pt",
+        "pdb_path": "seqsimfit_input_example/foldswitch/1J8I.pdb",
+        "score_chains": [
+          "A"
+        ],
+        "device": "cpu"
+      },
+      {
+        "name": "fold2",
+        "mode": "proteinmpnn",
+        "weight": 0.3,
+        "ref_ratio": 0.5,
+        "beta": 1.0,
+        "repo_path": "../ProteinMPNN",
+        "model_path": "../ProteinMPNN/vanilla_model_weights/v_48_020.pt",
+        "pdb_path": "seqsimfit_input_example/foldswitch/2JP1.pdb",
+        "score_chains": [
+          "A"
+        ],
+        "device": "cpu"
+      }
+    ],
+    "Ne": 1,
+    "model": "birthdeath",
+    "mutation_space": "unlimited",
+    "seed": 42,
+    "step_limit": 100000,
+    "verbose": false
+  },
+  "run": {
+    "steps": 10,
+    "replicates": 2,
+    "max_proposals": 100000
+  }
+}

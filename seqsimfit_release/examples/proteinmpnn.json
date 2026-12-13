@@ -1,6 +1,6 @@
 {
   "simulator": {
-    "start_fasta": "seed.fasta",
+    "start_seq": "SDRLNAGKSLGAGGSLAEGPYLFIMQNDCNLVLYDNNRAVWASGTNGKASNCILKMQRDGNLVIYSGSRAMWASNTNRQDGNYYLILQRDRNVVIYDNSNNAIWASGTNV",
     "scorer_configs": [
       {
         "name": "mpnn",
@@ -8,22 +8,25 @@
         "weight": 1.0,
         "ref_ratio": 0.5,
         "beta": 1.0,
-        "model_path": "ProteinMPNN/vanilla_model_weights/v_48_020.pt",
-        "repo_path": "ProteinMPNN",
-        "pdb_path": "seed.pdb",
-        "score_chains": ["A"],
-        "device": "auto"
+        "repo_path": "../ProteinMPNN",
+        "model_path": "../ProteinMPNN/vanilla_model_weights/v_48_020.pt",
+        "pdb_path": "seqsimfit_input_example/1XD6.pdb",
+        "score_chains": [
+          "A"
+        ],
+        "device": "cpu"
       }
     ],
-    "Ne": 100,
+    "Ne": 1,
     "model": "birthdeath",
     "mutation_space": "unlimited",
     "seed": 42,
-    "step_limit": 100000
+    "step_limit": 100000,
+    "verbose": false
   },
   "run": {
-    "steps": 100,
-    "replicates": 5,
+    "steps": 10,
+    "replicates": 2,
     "max_proposals": 100000
   }
 }
