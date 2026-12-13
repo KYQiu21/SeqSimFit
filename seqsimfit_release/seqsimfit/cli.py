@@ -100,10 +100,10 @@ def _run(config_path: Path, output: Path) -> int:
     for i in range(1, run["replicates"] + 1):
         if i > 1:
             simulator.restart()
-            print(
-                f"Running replicate {i}/{run['replicates']}...",
-                flush=True,
-            )
+        print(
+            f"Running replicate {i}/{run['replicates']}...",
+            flush=True,
+        )
         result = simulator.simulate(step=run["steps"], max_proposals=run.get("max_proposals"))
         directory = output / f"replicate_{i:04d}"
         directory.mkdir()
