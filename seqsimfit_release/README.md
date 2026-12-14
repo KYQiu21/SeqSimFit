@@ -141,19 +141,7 @@ sim = SequenceSimulator(
 
 The selected chain profiles must correspond to the same monomer positions and have the same length as the starting sequence. The single simulated sequence is evaluated against the combined, renormalized profile.
 
-## 5. ESM-IF reproducibility versus NLL scoring
-
-```python
-# Reproduce historical scoring
-legacy_options = {"name": "esmif", "mode": "esmif", "score_mode": "legacy_probability"}
-
-# Recommended for a new experiment
-nll_options = {"name": "esmif", "mode": "esmif", "score_mode": "nll"}
-```
-
-These are scorer fragments; provide the checkpoint, PDB and chain ID as well. ESM-IF may require the compatibility handling described in the [backend guide](https://github.com/KYQiu21/SeqSimFit/blob/main/BACKENDS.md).
-
-## 6. Tree simulation
+## 5. Tree simulation
 
 ```python
 # `tree` can be an ete3 Tree/TreeNode or any object exposing .name, .dist, .children.
@@ -167,7 +155,7 @@ branch_diagnostics = sim.last_tree_branch_results
 
 Sibling branches are generated from cloned parent states, including cloned Rosetta poses. The simulator returns to the root state after the tree run. A tree parser such as ete3 is optional and installed separately; tree simulation is currently exposed through the Python API rather than a dedicated CLI subcommand.
 
-## 7. Replicates and simulation results
+## 6. Replicates and simulation results
 
 ```python
 trajectories = []
@@ -194,11 +182,11 @@ A structured result is returned by `simulate()`. These historical attributes are
 - `all_step`: proposed mutations since restart
 - `complete_step`: accepted substitutions since restart
 
-## 8. Mutation spaces
+## 7. Mutation spaces
 
 Use `mutation_space="unlimited"` for the standard 20 amino acids. `"msa"` restricts proposed residues to those observed at each aligned column and requires `msa_path`. `"binary"` requires a same-length `target_seq` and restricts positions to residues found in the start and target sequences. `"custom"` accepts a zero-based position-to-residue mapping in `custom_allowed_mutations`. `"lg"` uses the supplied `lg_matrix` for LG-based proposals. See the simulator and utilities for the precise input requirements.
 
-## 9. Trajectory analysis (v1.1)
+## 8. Quick trajectory analysis
 
 SeqSimFit includes backend-independent trajectory analyses. Every accepted mutation is recorded in `simulator.accepted_mutation_list`, and the complete accepted history can be summarized directly:
 
