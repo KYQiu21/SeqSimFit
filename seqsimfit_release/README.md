@@ -16,13 +16,7 @@ Or install directly from GitHub:
 python -m pip install "git+https://github.com/KYQiu21/SeqSimFit.git@main#subdirectory=seqsimfit_release"
 ```
 
-```python
-from seqsimfit import SequenceSimulator, seq_simulator
-```
-
-The legacy flat-module imports (e.g. `from simulator import seq_simulator`) are also retained for compatibility. Prefer importing from `seqsimfit` for new scripts. The core requires NumPy; configure the optional dependencies and external models for your chosen backend separately.
-
-## 1. Single model using the legacy constructor
+## 1. Single model
 
 ```python
 from seqsimfit import SequenceSimulator
