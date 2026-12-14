@@ -18,7 +18,7 @@ In each neural scorer configuration, `device` may be `"cpu"`, `"cuda"`, `"cuda:0
 
 ## 2. ProteinMPNN
 
-**Tested through the CLI (Linux/CPU).** Install PyTorch as above, plus SciPy. Clone the [official ProteinMPNN repository](https://github.com/dauparas/ProteinMPNN) alongside SeqSimFit:
+Install PyTorch as above, plus SciPy. Clone the [official ProteinMPNN repository](https://github.com/dauparas/ProteinMPNN) alongside SeqSimFit:
 
 ```bash
 python -m pip install scipy
@@ -53,7 +53,7 @@ Resolve missing residues, non-standard amino acids and alignment/chain numbering
 
 ## 3. ProGen2
 
-**Tested through the CLI (Linux/CPU), including ProteinMPNN + ProGen2.** Install PyTorch and the dependency versions used in the Colab setup and Raven smoke test:
+Install PyTorch and the dependency versions used in the Colab setup and Raven smoke test:
 
 ```bash
 python -m pip install transformers==4.37.2 tokenizers==0.15.2 accelerate==0.27.2
@@ -101,7 +101,7 @@ Example scorer:
 }
 ```
 
-The model name corresponds to a loader in `esm.pretrained`. The checkpoint is downloaded automatically if not already cached; network access is needed for the initial download. Other options include `esm2_t12_35M_UR50D`, `esm2_t30_150M_UR50D` and `esm2_t33_650M_UR50D`. Masked sequence scoring can be computationally expensive; start with short smoke tests and consider a GPU for larger experiments. See [esm2.json](seqsimfit_release/examples/esm2.json).
+The model name corresponds to a loader in `esm.pretrained`. The checkpoint is downloaded automatically if not already cached; network access is needed for the initial download. Other options include `esm2_t12_35M_UR50D`, `esm2_t30_150M_UR50D` and `esm2_t33_650M_UR50D`. Masked sequence scoring is highly computationally expensive, not recommended for guiding sequence simulation. See [esm2.json](seqsimfit_release/examples/esm2.json).
 
 ## 5. ESM-IF1
 
@@ -190,13 +190,3 @@ Example scorer:
 ```
 
 Rosetta uses a stateful pose, updated upon accepted substitutions. Replicate restarts restore the seed state. For arbitrary sequence/pose changes, use the Python API and respect its state consistency restrictions. See the [Rosetta template](seqsimfit_release/examples/rosetta.json).
-
-## Troubleshooting and reproducibility
-
-- `ModuleNotFoundError`: check the selected backend's dependencies and model code path. `python -m pip` should refer to the active environment.
-- PDB/sequence length errors: confirm the chain identifiers, unresolved residues and actual sequence returned by the backend parser.
-- `torch_scatter` has no matching distribution or undefined symbols: compare Python, torch, CUDA and platform against the exact available wheels; use a compatible separate environment rather than compiling blindly.
-- Long initial silence: ProteinMPNN profile generation and model checkpoint loading can take time. The CLI reports initialization and replicate progress; use `verbose: true` for proposal-level output. Limit excessive CPU threading on shared compute systems.
-- A proposal limit is not necessarily a failure of model loading: the CLI saves completed and limited trajectories and returns status 1 when the requested number of accepted substitutions is not reached.
-
-Record the output configuration alongside `python -m pip freeze`, the SeqSimFit commit, external model code commits and checkpoint identifiers. A seed alone is not sufficient for bitwise reproducibility across environments.
