@@ -8,7 +8,7 @@
 
 SeqSimFit is a framework for simulating protein sequence evolution under fitness objectives derived from protein sequence models, structure-conditioned models, statistical models and molecular energy functions. Multiple objectives can be combined with user-defined weights to investigate how individual and competing constraints affect the exploration of protein sequence space.
 
-The framework proposes single amino-acid substitutions, evaluates them using the specified fitness objective and accepts or rejects them according to a chosen fixation model. It supports replicate trajectories, restricted mutation spaces, simulations along phylogenetic trees (Python API), and analyses of the resulting evolutionary trajectories.
+The framework proposes single amino-acid substitutions, evaluates them using the specified fitness objective and accepts or rejects them according to a chosen fixation model. It supports replicate trajectories, restricted mutation spaces, simulations along phylogenetic trees, and analyses of the resulting evolutionary trajectories.
 
 ## Choose how to use SeqSimFit
 
@@ -20,7 +20,7 @@ The framework proposes single amino-acid substitutions, evaluates them using the
 
 ## Installation
 
-Python 3.10 or later is required; Python 3.11 is recommended as a starting point for local installations. The core package requires only NumPy. Install the dependencies for the fitness model(s) you intend to use separately (see the [backend installation guide](BACKENDS.md)).
+Python 3.11 or later is required. The core package requires only NumPy. Install the dependencies for the fitness model(s) you intend to use separately (see the [backend installation guide](BACKENDS.md)).
 
 ```bash
 conda create -n seqsimfit python=3.11 -y
@@ -45,11 +45,11 @@ For GPU-backed models, install a PyTorch build compatible with your GPU driver a
 | Model | `mode` | Objective / required input |
 | --- | --- | --- |
 | ProteinMPNN | `proteinmpnn` | Fixed-backbone sequence compatibility; PDB, model checkpoint and code |
-| ProGen2 | `progen` | Autoregressive sequence likelihood; model checkpoint, tokenizer and code |
-| ESM-2 | `esm2` | Masked language-model sequence scoring; model name |
+| ProGen2 | `progen` | Autoregressive sequence likelihood; sequence, model checkpoint, tokenizer and code |
+| ESM-2 | `esm2` | Masked language-model sequence scoring; sequence, model name |
 | ESM-IF1 | `esmif` | Structure-conditioned sequence scoring; PDB, chain and checkpoint |
-| DCA | `dca` | Statistical energy; family-specific coupling and field matrices |
-| PyRosetta | `rosetta` | Molecular energy; a relaxed PDB matching the starting sequence |
+| DCA | `dca` | Statistical energy; sequence, family-specific coupling and field matrices |
+| PyRosetta | `rosetta` | Molecular energy; PDB |
 | Custom Python function | `callable` | User-defined scalar scoring function (Python API only) |
 
 Models are loaded only when selected. The core installation does not download all model checkpoints or install all optional dependencies. See [BACKENDS.md](BACKENDS.md) for model-specific requirements, compatibility notes and configuration fields.
@@ -69,7 +69,7 @@ OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
 seqsimfit run --config seqsimfit_release/examples/proteinmpnn.json --outdir results_mpnn
 ```
 
-The example uses a small effective population size (`Ne=1`) for fast testing, not as a recommended parameter for biological studies. Adjust the configuration for your research question. To reuse an existing ProteinMPNN installation, edit `repo_path` and `model_path` in the JSON file. Use a new output directory for each run.
+The example uses a small effective population size (`Ne=1`) for fast testing, not as a recommended parameter for biological studies. Adjust the configuration for your own question. To reuse an existing ProteinMPNN installation, edit `repo_path` and `model_path` in the JSON file. Use a new output directory for each run.
 
 ### Configuration
 
@@ -187,10 +187,6 @@ print(analysis.identity_to_start)
 The [Python API guide](seqsimfit_release/README.md) describes multi-model simulation, tied-chain profiles, phylogenetic tree simulation, historical compatibility and trajectory analysis (site substitution counts, amino-acid frequencies, KL divergence, empirical substitution matrices and more).
 
 ## Reproducibility and validation
-
-The core package and CLI installation were tested in a fresh Python 3.11 environment on Linux. CPU-based smoke tests covered single ProteinMPNN, dual-backbone ProteinMPNN, and ProteinMPNN + ProGen2 simulations, replicate handling, result export, repeatability under a fixed configuration and proposal-limited termination. This is not a guarantee of identical floating-point results across hardware, dependency versions or every backend combination.
-
-For reproducible studies, record the SeqSimFit Git commit or release, dependency versions, external model code revisions and checkpoint versions, input files, configuration, seed and compute device. Model-specific environment instructions and validation scope are described in [BACKENDS.md](BACKENDS.md).
 
 Run the existing package tests from a cloned repository:
 
