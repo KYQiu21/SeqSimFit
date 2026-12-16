@@ -56,7 +56,19 @@ Models are loaded only when selected. The core installation does not download al
 
 ## Quick start: command line
 
-The following example uses the provided 1XD6 monomer and ProteinMPNN. Run all commands in the cloned **SeqSimFit repository root** (the directory containing this README).
+The following example uses the provided 1XD6 monomer and ProteinMPNN.
+
+If you installed SeqSimFit directly via pip without cloning the
+repository, first obtain the bundled example files:
+
+```bash
+git clone https://github.com/KYQiu21/SeqSimFit.git
+cd SeqSimFit
+```
+
+No reinstallation is required.
+
+Run all commands in the cloned **SeqSimFit repository root** (the directory containing this README).
 
 ```bash
 # CPU example; for GPU use the appropriate PyTorch installation instead.
